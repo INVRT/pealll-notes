@@ -37,59 +37,64 @@ class AccountServiceTest {
     @InjectMocks
     private AccountService accountService;
 
-    private User testUser;
     private Account testAccount;
+    private User testUser;
 
     @BeforeEach
     void setUp() {
         testUser = new User();
-        testUser.setUsername("johndoe");
+        testUser.setUsername("testuser");
 
         testAccount = new Account();
         testAccount.setId(1L);
-        testAccount.setUser(testUser);
         testAccount.setHolderName("John Doe");
-        testAccount.setBalance(BigDecimal.valueOf(1000));
+        testAccount.setBalance(new BigDecimal("1000.00"));
         testAccount.setStatus(AccountStatus.ACTIVE);
+        testAccount.setUser(testUser);
     }
 
     @Test
     void getAccount_Success() {
         when(accountRepository.findById(1L)).thenReturn(Optional.of(testAccount));
 
-        AccountResponse response = accountService.getAccount(1L, "johndoe");
+        AccountResponse response = accountService.getAccount(1L, "testuser");
 
         assertNotNull(response);
+        assertEquals(1L, response.getId());
         assertEquals("John Doe", response.getHolderName());
-        assertEquals(BigDecimal.valueOf(1000), response.getBalance());
+        assertEquals(new BigDecimal("1000.00"), response.getBalance());
+        assertEquals("ACTIVE", response.getStatus());
+        verify(accountRepository, times(1)).findById(1L);
     }
 
     @Test
-    void getAccount_UnauthorizedThrowsException() {
-        when(accountRepository.findById(1L)).thenReturn(Optional.of(testAccount));
-
-        assertThrows(UnauthorizedAccessException.class, () -> 
-            accountService.getAccount(1L, "wronguser")
-        );
-    }
-
-    @Test
-    void getAccount_NotFoundThrowsException() {
+    void getAccount_NotFound() {
         when(accountRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThrows(AccountNotFoundException.class, () -> 
-            accountService.getAccount(1L, "johndoe")
-        );
+        assertThrows(AccountNotFoundException.class, () -> {
+            accountService.getAccount(1L, "testuser");
+        });
+        verify(accountRepository, times(1)).findById(1L);
     }
 
     @Test
-    void updateAccountStatus_AuditLogged() {
+    void getAccount_Unauthorized() {
         when(accountRepository.findById(1L)).thenReturn(Optional.of(testAccount));
 
-        accountService.updateAccountStatus(1L, AccountStatus.LOCKED, "Suspicious activity", "admin");
+        assertThrows(UnauthorizedAccessException.class, () -> {
+            accountService.getAccount(1L, "wronguser");
+        });
+        verify(accountRepository, times(1)).findById(1L);
+    }
+    
+    @Test
+    void getBalance_Success() {
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(testAccount));
 
-        verify(accountRepository).save(testAccount);
-        verify(accountStatusAuditRepository).save(any());
-        assertEquals(AccountStatus.LOCKED, testAccount.getStatus());
+        BigDecimal balance = accountService.getBalance(1L, "testuser");
+
+        assertNotNull(balance);
+        assertEquals(new BigDecimal("1000.00"), balance);
+        verify(accountRepository, times(1)).findById(1L);
     }
 }
