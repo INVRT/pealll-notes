@@ -1,0 +1,94 @@
+<canvas #bgCanvas style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; opacity: 0.6;"></canvas>
+
+<!-- Global toast container -->
+<ngx-sonner-toaster richColors position="bottom-center" class="stash-toaster" />
+
+<!-- AUTH PAGES -->
+@if (isAuthPage) {
+  <router-outlet />
+}
+
+<!-- AUTHENTICATED PAGES -->
+@if (!isAuthPage) {
+  <div class="app-shell">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left" style="flex: 1;">
+        <a routerLink="/dashboard" class="topbar-brand">
+          STA$H
+        </a>
+      </div>
+
+      <div class="topbar-center" style="display: flex; justify-content: center; flex: 2;">
+        @if (authService.isLoggedIn()) {
+          <nav class="topbar-nav" aria-label="Main navigation links">
+            @if (!authService.isAdmin()) {
+              <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">Home</a>
+              <a routerLink="/transfer" routerLinkActive="active" class="nav-link">Pay</a>
+              <a routerLink="/history" routerLinkActive="active" class="nav-link">History</a>
+              <a routerLink="/accounts" routerLinkActive="active" class="nav-link">Account</a>
+              <a routerLink="/rewards" routerLinkActive="active" class="nav-link">Bonuses</a>
+            }
+            @if (authService.isAdmin()) {
+              <a routerLink="/admin" routerLinkActive="active" class="nav-link">Control Center</a>
+            }
+          </nav>
+        }
+      </div>
+
+      <div class="topbar-right" style="flex: 1; justify-content: flex-end;">
+        @if (authService.isLoggedIn()) {
+          <!-- Dark Mode Toggle -->
+          <button
+            class="topbar-avatar"
+            (click)="toggleDarkMode()"
+            aria-label="Toggle Dark Mode"
+            style="background-color: var(--color-white);"
+          >
+            @if (isDarkMode()) {
+              <svg lucideSun [size]="20" style="color: var(--color-black);"></svg>
+            } @else {
+              <svg lucideMoon [size]="20" style="color: var(--color-black);"></svg>
+            }
+          </button>
+
+          <!-- Profile dropdown -->
+          <div class="profile-wrapper" style="position: relative;">
+            <button
+              class="topbar-avatar"
+              (click)="toggleProfile($event)"
+              id="topbar-profile-btn"
+              aria-label="User menu"
+            >
+              {{ userInitials }}
+            </button>
+
+            @if (profileOpen()) {
+              <div class="profile-dropdown animate-fade-in" (click)="$event.stopPropagation()">
+                <div class="profile-dropdown-header">
+                  <div class="topbar-avatar" style="width: 32px; height: 32px; font-size: 14px;">{{ userInitials }}</div>
+                  <div>
+                    <div class="profile-dropdown-name">{{ username() || 'User' }}</div>
+                    <div class="text-muted" style="font-size: 12px; font-weight: 500;">Account Holder</div>
+                  </div>
+                </div>
+                <div class="divider" style="margin: 0.5rem 0;"></div>
+                <button class="profile-dropdown-item" (click)="logout()" id="topbar-logout-btn">
+                  <svg lucideLogOut [size]="15" style="color: var(--color-danger);"></svg>
+                  Sign Out
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content" id="main-content">
+      <router-outlet />
+    </main>
+
+  </div>
+}

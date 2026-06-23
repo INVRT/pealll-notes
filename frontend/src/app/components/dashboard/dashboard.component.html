@@ -1,0 +1,136 @@
+@if (isLoading()) {
+  <div style="display: flex; justify-content: center; padding: 48px; font-family: 'JetBrains Mono', monospace; font-weight: 800;">LOADING...</div>
+} @else {
+  <div class="bento-grid">
+
+    <!-- TOP LEFT: Welcome Banner -->
+    <div class="bento-welcome card" style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0;">
+      <div>
+        <h1>Welcome Back</h1>
+        <p class="text-muted">Here's a quick overview of your STA$H asset account</p>
+      </div>
+    </div>
+
+    <!-- TOP RIGHT: Quick Actions -->
+    <div class="bento-actions card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: center;">
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; height: 100%;">
+        <a routerLink="/transfer" class="btn btn-secondary" style="flex-direction: column; padding: 12px 8px; border-width: 2px; box-shadow: 4px 4px 0 0 #000; height: 100%;">
+          <svg lucideSend [size]="18"></svg>
+          <span style="font-size: 10px; margin-top: 4px;">Pay</span>
+        </a>
+        <a routerLink="/history" class="btn btn-secondary" style="flex-direction: column; padding: 12px 8px; border-width: 2px; box-shadow: 4px 4px 0 0 #000; height: 100%;">
+          <svg lucideHistory [size]="18"></svg>
+          <span style="font-size: 10px; margin-top: 4px;">Activity</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- MIDDLE LEFT: Reward Points Widget -->
+    <div class="bento-rewards card" style="display: flex; flex-direction: column; justify-content: space-between; align-items: center; background: var(--color-primary); margin-bottom: 0; text-align: center;">
+      <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; flex: 1;">
+        <svg lucideStar [size]="48" style="margin-bottom: 16px;"></svg>
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase;">Bonus Credits</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 32px; font-weight: 800; line-height: 1; margin-top: 8px;">{{ totalRewardPoints() }} pts</div>
+      </div>
+      <a routerLink="/rewards" class="btn btn-secondary" style="padding: 8px 16px; border-width: 2px; box-shadow: 4px 4px 0 0 #000; font-size: 12px; width: 100%; margin-top: 16px;">
+        <svg lucideStar [size]="16"></svg>
+        Bonuses
+      </a>
+    </div>
+
+    <!-- CENTER: 3D Credit Card -->
+    <div class="bento-center claymorphic" style="padding: 32px; color: black; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;" (click)="toggleBalanceVisibility()">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="font-family: 'JetBrains Mono', monospace; font-weight: 900; font-size: 24px;">STA$H.</div>
+        <div style="width: 42px; height: 32px; background: #e0e0e0; border: 2px solid black; border-radius: 6px;"></div>
+      </div>
+
+      <div style="margin: 24px 0;">
+        <div style="font-size: 12px; text-transform: uppercase; font-weight: 800; letter-spacing: 2px;">Available Balance</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 48px; font-weight: 800; margin-top: 8px; line-height: 1;">
+          @if (balanceVisible()) {
+            {{ balance() | currency:'USD':'symbol':'1.2-2' }}
+          } @else {
+            ••••••••
+          }
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+          <div style="font-size: 12px; text-transform: uppercase; font-weight: 800;">Card Holder</div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-weight: 800; text-transform: uppercase; font-size: 20px;">{{ holderName() }}</div>
+        </div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 800;">•••• #{{ accountId() }}</div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT BADGE -->
+    @if (!isLoading()) {
+      <div class="bento-account card" style="margin-bottom: 0; background: var(--color-secondary); color: var(--color-white); padding: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--color-primary);">YOUR ACCOUNT ID</div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 800;">#{{ accountId() }}</div>
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <a routerLink="/accounts" class="btn btn-secondary" style="padding: 8px 16px; border-width: 2px; box-shadow: 4px 4px 0 0 #000; font-size: 12px;">
+            <svg lucideBarChart2 [size]="16"></svg>
+            Account
+          </a>
+        </div>
+      </div>
+    }
+
+    <!-- RIGHT SPANNING: Activity Timeline -->
+    <div class="bento-timeline card" style="margin-bottom: 0; display: flex; flex-direction: column;">
+      <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: none; padding-bottom: 0;">
+        <h2 class="card-title" style="font-size: 18px;">Activity</h2>
+        <a routerLink="/history" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--color-secondary); text-decoration: none; font-size: 12px;">ALL ></a>
+      </div>
+
+      <div class="ascii-divider">_ _ _ _ _ _ _ _</div>
+
+      @if (recentTransactions().length === 0) {
+        <div style="text-align: center; padding: 48px;">
+          <svg lucideHistory [size]="48" style="margin: 0 auto 16px; opacity: 0.2;"></svg>
+          <div class="mono-data">NO TRANSACTIONS</div>
+        </div>
+      } @else {
+        <table class="data-table" style="flex: 1;">
+          <tbody>
+            <tr *ngFor="let tx of recentTransactions()">
+              <td style="width: 48px; padding-left: 0; padding-top: 8px; padding-bottom: 8px;">
+                <div [style.background]="tx.direction === 'sent' ? 'var(--color-danger)' : 'var(--color-primary)'" 
+                     [style.color]="tx.direction === 'sent' ? 'white' : 'black'"
+                     style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 2px solid black;">
+                  @if (tx.direction === 'sent') {
+                    <svg lucideArrowUpRight [size]="16"></svg>
+                  } @else {
+                    <svg lucideArrowDownLeft [size]="16"></svg>
+                  }
+                </div>
+              </td>
+              <td style="padding-top: 8px; padding-bottom: 8px;">
+                <div style="font-weight: 800; text-transform: uppercase; font-size: 12px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  {{ tx.direction === 'sent' ? 'To ' : 'From ' }} {{ tx.otherPartyName || 'Unknown' }}
+                </div>
+                <div style="font-size: 10px; color: #666; font-weight: 500;">
+                  {{ tx.createdOn | date:'MMM dd' }}
+                </div>
+              </td>
+              <td style="text-align: right; padding-right: 0; padding-top: 8px; padding-bottom: 8px;">
+                <div class="mono-data" style="font-size: 14px;">
+                  {{ tx.direction === 'sent' ? '-' : '+' }}{{ tx.amount | currency:'USD' }}
+                </div>
+                <div class="badge" [class.badge-success]="tx.status === 'SUCCESS'" [class.badge-danger]="tx.status !== 'SUCCESS'" style="margin-top: 4px; font-size: 10px; padding: 2px 4px;">
+                  {{ tx.status === 'SUCCESS' ? 'OK' : 'FAIL' }}
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      }
+    </div>
+
+  </div>
+}

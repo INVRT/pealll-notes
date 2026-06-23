@@ -1,0 +1,14 @@
+target/
+node_modules/
+.idea/
+.vscode/
+dist/
+out/
+*.log
+.DS_Store
+
+# Environment and configuration files with secrets
+.env
+*.properties
+
+.idea/

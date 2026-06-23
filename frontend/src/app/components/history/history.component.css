@@ -1,0 +1,26 @@
+/* Inherits from global styles.css */
+.bento-grid {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  grid-auto-rows: minmax(100px, auto);
+  gap: 24px;
+}
+
+.bento-header {
+  grid-column: 1 / -1;
+}
+
+.bento-filters {
+  grid-column: 1;
+}
+
+.bento-center {
+  grid-column: 2;
+}
+
+@media (max-width: 1024px) {
+  .bento-grid {
+    display: flex;
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,116 @@
+@if (isLoading()) {
+  <div style="display: flex; justify-content: center; padding: 48px; font-family: 'JetBrains Mono', monospace; font-weight: 800;">LOADING...</div>
+} @else {
+  <div class="bento-grid">
+
+    <!-- HEADER -->
+    <div class="bento-header" style="margin-bottom: 0;">
+      <h1>Account & Analytics</h1>
+      <p class="text-muted">Real-time metrics and account details for your financial flow.</p>
+    </div>
+
+    <!-- CENTER: Main Account Info -->
+    <div class="bento-center card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; margin-bottom: 0; background: var(--color-secondary); color: var(--color-white);">
+      <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--color-primary); border: 4px solid var(--color-white); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; box-shadow: 4px 4px 0 0 #000;">
+        <svg lucideUser [size]="40" color="black"></svg>
+      </div>
+      <h2 style="font-family: 'JetBrains Mono', monospace; font-size: 24px; margin-bottom: 8px;">{{ currentAccount()?.holderName }}</h2>
+      <div class="badge" style="background: var(--color-black); color: white; border-color: var(--color-white); font-size: 14px;">ID: #{{ currentAccount()?.id }}</div>
+      
+      <div style="display: flex; gap: 16px; margin-top: 24px;">
+        <div style="text-align: center;">
+          <div style="font-size: 10px; text-transform: uppercase; font-weight: 800;">Status</div>
+          <div class="badge badge-success">{{ currentAccount()?.status }}</div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-size: 10px; text-transform: uppercase; font-weight: 800;">Current Balance</div>
+          <div class="mono-data" style="font-size: 18px;">{{ currentAccount()?.balance | currency:'USD' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SURROUNDING KPIs -->
+    <div class="bento-kpi-1 card" style="margin-bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+      <div style="width: 48px; height: 48px; border: 2px solid var(--color-black); background: var(--color-white); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; box-shadow: 2px 2px 0 0 #000;">
+        <svg lucideActivity [size]="24"></svg>
+      </div>
+      <span style="font-size: 12px; font-weight: 700; text-transform: uppercase;">Total TXs</span>
+      <span class="mono-data" style="font-size: 24px;">{{ totalTransactions() }}</span>
+    </div>
+
+    <div class="bento-kpi-5 card" style="margin-bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+      <div style="width: 48px; height: 48px; border: 2px solid var(--color-black); background: var(--color-primary); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; box-shadow: 2px 2px 0 0 #000;">
+        <svg lucideCheckCircle2 [size]="24"></svg>
+      </div>
+      <span style="font-size: 12px; font-weight: 700; text-transform: uppercase;">Success</span>
+      <span class="mono-data" style="font-size: 24px;">{{ successfulTransactions() }}</span>
+    </div>
+
+    <div class="bento-kpi-6 card" style="margin-bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+      <div style="width: 48px; height: 48px; border: 2px solid var(--color-black); background: var(--color-danger); color: white; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; box-shadow: 2px 2px 0 0 #000;">
+        <svg lucideXCircle [size]="24"></svg>
+      </div>
+      <span style="font-size: 12px; font-weight: 700; text-transform: uppercase;">Failed</span>
+      <span class="mono-data" style="font-size: 24px;">{{ failedTransactions() }}</span>
+    </div>
+
+    <div class="bento-kpi-2 card" style="margin-bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+      <div style="width: 48px; height: 48px; border: 2px solid var(--color-black); background: var(--color-white); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; box-shadow: 2px 2px 0 0 #000;">
+        <svg lucideArrowUpRight [size]="24"></svg>
+      </div>
+      <span style="font-size: 12px; font-weight: 700; text-transform: uppercase;">Total Paid</span>
+      <span class="mono-data" style="font-size: 24px;">{{ totalAmountTransferred() | currency:'USD' }}</span>
+    </div>
+
+    <div class="bento-kpi-3 card" style="margin-bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+      <div style="width: 48px; height: 48px; border: 2px solid var(--color-black); background: var(--color-white); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; box-shadow: 2px 2px 0 0 #000;">
+        <svg lucideArrowDownLeft [size]="24"></svg>
+      </div>
+      <span style="font-size: 12px; font-weight: 700; text-transform: uppercase;">Total Received</span>
+      <span class="mono-data" style="font-size: 24px;">{{ totalAmountReceived() | currency:'USD' }}</span>
+    </div>
+
+    <div class="bento-kpi-4 card" style="margin-bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+      <div style="width: 48px; height: 48px; border: 2px solid var(--color-black); background: var(--color-secondary); color: white; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; box-shadow: 2px 2px 0 0 #000;">
+        <svg lucideUsers [size]="24"></svg>
+      </div>
+      <span style="font-size: 12px; font-weight: 700; text-transform: uppercase;">Top Contact</span>
+      <span class="mono-data" style="font-size: 16px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ mostTransactedPerson().name || 'N/A' }}</span>
+    </div>
+
+    <!-- BOTTOM ROW: Table -->
+    <div class="bento-table card" style="margin-bottom: 0; display: flex; flex-direction: column;">
+      <div class="card-header">
+        <h2 class="card-title">Top Contacts Network</h2>
+        <p class="text-muted">Most frequent senders and recipients by transaction count</p>
+      </div>
+
+      @if (topRecipients().length === 0) {
+        <div style="padding: 48px; text-align: center; flex: 1;">
+          <div style="width: 48px; height: 48px; border: 2px solid var(--color-black); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; opacity: 0.5;">
+            <svg lucideUsers [size]="24"></svg>
+          </div>
+          <div class="mono-data">NO CONTACTS RECORDED</div>
+        </div>
+      } @else {
+        <table class="data-table" style="flex: 1;">
+          <thead style="background: var(--bg-app);">
+            <tr>
+              <th style="border-bottom: 4px solid var(--color-black);">Contact Name</th>
+              <th style="text-align: right; border-bottom: 4px solid var(--color-black);">Transaction Count</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let contact of topRecipients()">
+              <td><div style="font-weight: 800; text-transform: uppercase;">{{ contact.name }}</div></td>
+              <td style="text-align: right;">
+                <span class="badge badge-success">{{ contact.count }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      }
+    </div>
+
+  </div>
+}

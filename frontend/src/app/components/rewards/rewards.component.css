@@ -1,0 +1,29 @@
+/* Inherits from global styles.css */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.bento-header {
+  grid-column: 1 / -1;
+}
+
+.bento-rules {
+  grid-column: span 2;
+}
+
+.bento-center {
+  grid-column: span 2;
+}
+
+.bento-history {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1024px) {
+  .bento-grid {
+    display: flex;
+    flex-direction: column;
+  }
+}

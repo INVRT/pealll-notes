@@ -1,0 +1,56 @@
+<div class="auth-page">
+  <div class="auth-right">
+    <div class="auth-form-header">
+      <h2>STA$H</h2>
+      <p class="text-muted">Create your secure digital ledger account</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+      @if (errorMessage) {
+        <div class="badge badge-danger" style="margin-bottom: 1rem; width: 100%; justify-content: center;">
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input type="text" id="username" formControlName="username" placeholder="Choose a username" class="form-input" [class.error]="usernameInvalid" autocomplete="username" />
+        @if (usernameInvalid) { 
+          <div style="color: var(--color-danger); font-size: 12px; margin-top: 4px; font-weight: bold;">
+            @if (usernameControl?.hasError('required')) { Username is required }
+            @else if (usernameControl?.hasError('minlength')) { At least 3 characters required }
+          </div> 
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input [type]="showPassword ? 'text' : 'password'" id="password" formControlName="password" placeholder="Choose a strong password" class="form-input" [class.error]="passwordInvalid" autocomplete="new-password" />
+        <button type="button" class="btn btn-secondary" style="margin-top: 8px; font-size: 12px; padding: 4px 8px;" (click)="togglePassword()">
+          {{ showPassword ? 'HIDE' : 'SHOW' }}
+        </button>
+        
+        @if (passwordControl?.value) {
+          <div style="margin-top: 8px; font-size: 12px; font-family: 'JetBrains Mono', monospace; font-weight: 700;">
+            STRENGTH: {{ passwordStrength | uppercase }}
+          </div>
+        }
+
+        @if (passwordInvalid) { 
+          <div style="color: var(--color-danger); font-size: 12px; margin-top: 4px; font-weight: bold;">
+            @if (passwordControl?.hasError('required')) { Password is required }
+            @else if (passwordControl?.hasError('minlength')) { Minimum 6 characters required }
+          </div> 
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" [disabled]="isLoading">
+        {{ isLoading ? 'CREATING...' : 'CREATE ACCOUNT' }}
+      </button>
+    </form>
+
+    <div style="margin-top: 24px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700;">
+      <a routerLink="/login" style="color: var(--color-secondary); text-decoration: none;">< BACK TO SIGN IN</a>
+    </div>
+  </div>
+</div>

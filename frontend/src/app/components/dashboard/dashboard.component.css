@@ -1,0 +1,54 @@
+/* Inherits from global styles.css */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(120px, auto);
+  gap: 24px;
+}
+
+.bento-welcome {
+  grid-column: span 2;
+  grid-row: span 1;
+}
+
+.bento-actions {
+  grid-column: span 2;
+  grid-row: span 1;
+}
+
+.bento-rewards {
+  grid-column: 1;
+  grid-row: 2 / span 2;
+}
+
+.bento-account {
+  grid-column: 1 / span 3;
+  grid-row: 4;
+}
+
+.bento-center {
+  grid-column: 2 / span 2;
+  grid-row: 2 / span 2;
+}
+
+.bento-timeline {
+  grid-column: 4;
+  grid-row: 2 / span 3;
+}
+
+@media (max-width: 1200px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bento-welcome, .bento-actions, .bento-center, .bento-rewards, .bento-timeline {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .bento-grid {
+    display: flex;
+    flex-direction: column;
+  }
+}

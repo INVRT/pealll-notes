@@ -1,0 +1,226 @@
+
+
+Perfect! Now I have a comprehensive view of all the project files. Let me provide you with a detailed explanation:
+
+## Project Overview: Money Transfer System
+
+This is a **Spring Boot microservice** for handling bank account transfers with enterprise-grade features like transactional consistency, idempotency, and comprehensive error handling.
+
+---
+
+## File-by-File Breakdown
+
+### **Configuration & Setup**
+
+**pom.xml**
+- Maven build configuration for the Spring Boot 3.2.2 project
+- Java 17 based application
+- Key dependencies: Spring Web, JPA, Validation, Security, AOP, MySQL driver, Lombok, and Testing libraries
+
+**application.yml**
+- Spring application configuration
+- MySQL database connection settings (localhost:3306/money_transfer_db with credentials root/root)
+
+**MoneyTransferApplication.java**
+- Main entry point for the Spring Boot application
+- Bootstraps the application with `@SpringBootApplication` annotation
+
+---
+
+### **Database Layer**
+
+**schema.sql**
+- Defines two main tables:
+  - **ACCOUNTS**: Stores account holders with balance, status, version for optimistic locking, and last update timestamp
+  - **TRANSACTION_LOGS**: Tracks all transfers with UUID primary key, idempotency key for duplicate detection, and indexed foreign keys
+
+**seed-data.sql**
+- Initializes sample data with 3 test accounts: Alice Smith (5000.00), Bob Jones (3500.50), Carol White (10000.00)
+
+---
+
+### **Domain Models (Entity Classes)**
+
+**Account.java**
+- JPA entity representing bank accounts
+- **Features**:
+  - Optimistic locking with `@Version` annotation
+  - `debit()` and `credit()` methods with validation
+  - Validates account is active, balance is sufficient, and amounts are positive
+  - Automatic `lastUpdated` timestamp management
+
+**TransactionLog.java**
+- JPA entity logging all money transfers
+- **Features**:
+  - UUID primary key with auto-generation
+  - Idempotency key (unique constraint) to prevent duplicate transfers
+  - Tracks transaction status (SUCCESS/FAILED) and failure reasons
+  - Factory methods: `success()` and `failed()` for creating logs
+
+---
+
+### **Enums**
+
+**AccountStatus.java**
+- Three account states: ACTIVE (operational), LOCKED (suspended), CLOSED (permanent)
+- Includes display names and descriptions
+- `allowsTransactions()` method to check if account can transact
+
+**TransactionStatus.java**
+- Two states: SUCCESS (completed) and FAILED
+- Display names for API responses
+
+---
+
+### **REST Controllers (API Layer)**
+
+**AccountController.java**
+- Base path: `/api/v1/accounts`
+- **Endpoints**:
+  - `GET /{id}` - Retrieve account details
+  - `GET /{id}/balance` - Get account balance
+  - `GET /{id}/transactions` - List all transactions for account
+
+**TransferController.java**
+- Base path: `/api/v1/transfers`
+- **Endpoints**:
+  - `POST /` - Initiate a money transfer (returns HTTP 201 CREATED)
+  - Validates request with `@Valid` annotation
+
+---
+
+### **Service Layer (Business Logic)**
+
+**AccountService.java**
+- Handles account-related operations
+- **Methods**:
+  - `getAccount(id)` - Retrieves account or throws `AccountNotFoundException`
+  - `getBalance(id)` - Gets current balance
+  - `getTransactions(id)` - Lists all transactions (sent or received) sorted by date descending
+
+**TransferService.java**
+- Core money transfer logic
+- **Features**:
+  - `@Transactional` for atomic operations
+  - Idempotency check to prevent duplicate transfers
+  - Comprehensive validation before executing transfer
+  - `executeTransfer()` debits source account, credits destination, logs transaction
+  - Exception handling: captures and logs failed transfers with reasons
+
+---
+
+### **Data Access Layer (Repositories)**
+
+**AccountRepository.java**
+- JPA repository for Account entity
+- Provides CRUD operations with ID-based lookups
+
+**TransactionLogRepository.java**
+- JPA repository for TransactionLog entity
+- **Custom queries**:
+  - `findByIdempotencyKey()` - Checks for duplicate transfers
+  - `findByFromAccountIdOrToAccountIdOrderByCreatedOnDesc()` - Gets transaction history for an account
+
+---
+
+### **Data Transfer Objects (DTOs)**
+
+**AccountResponse.java**
+- Record DTO for account API responses
+- Contains: id, holderName, balance, status
+- Helper methods: `isActive()`, `getStatusDisplayName()`
+
+**TransferRequest.java**
+- Record DTO for transfer requests
+- **Validations**:
+  - All fields `@NotNull`
+  - Amount minimum of 0.01 with `@DecimalMin`
+  - Custom validation prevents self-transfers (from ≠ to)
+- Factory method: `of()` for creating requests with random idempotency key
+
+**TransferResponse.java**
+- Record DTO for transfer responses
+- Fields: transactionId, status (SUCCESS/FAILED), message, debitedFrom, creditedTo, amount
+- Factory methods: `success()` and `failed()` for different outcome types
+
+**TransactionResponse.java**
+- Record DTO for transaction history
+- Maps from TransactionLog entity with conversion method `fromTransactionLog()`
+
+**ErrorResponse.java**
+- Standardized error response format
+- Constants for error codes: ACCOUNT_NOT_FOUND, ACCOUNT_NOT_ACTIVE, INSUFFICIENT_BALANCE, DUPLICATE_TRANSFER, VALIDATION_ERROR, INTERNAL_ERROR
+- Factory methods for each error type with contextual messages
+
+---
+
+### **Exception Handling**
+
+**AccountNotFoundException.java**
+- Thrown when account ID doesn't exist
+- Carries accountId for error response generation
+
+**AccountNotActiveException.java**
+- Thrown when account is LOCKED or CLOSED
+- Carries current AccountStatus for informative errors
+
+**InsufficientBalanceException.java**
+- Thrown when balance is insufficient for requested transfer
+- Stores currentBalance, requestedAmount, and calculates shortfall
+
+**DuplicateTransferException.java**
+- Thrown when idempotency key already exists
+- Prevents duplicate transfers via replay attacks
+
+**GlobalExceptionHandler.java**
+- `@RestControllerAdvice` for centralized exception handling
+- Maps exceptions to appropriate HTTP status codes:
+  - AccountNotFoundException → 404 NOT_FOUND
+  - AccountNotActiveException → 403 FORBIDDEN
+  - InsufficientBalanceException → 400 BAD_REQUEST
+  - DuplicateTransferException → 409 CONFLICT
+  - MethodArgumentNotValidException → 422 UNPROCESSABLE_ENTITY
+
+---
+
+### **Cross-Cutting Concerns**
+
+**SecurityConfig.java**
+- Spring Security configuration
+- **Features**:
+  - CSRF disabled for API
+  - `/api/**` endpoints require authentication
+  - HTTP Basic authentication with in-memory user (username: "user", password: "password")
+  - BCrypt password encoder for security
+
+**ServiceLoggingAspect.java**
+- AOP aspect for service method logging
+- **Features**:
+  - `@Around` advice intercepts all service method calls
+  - Logs method name, arguments, execution time, and exceptions
+  - Tracks performance metrics and debugging information
+
+---
+
+### **Test Files**
+
+**AccountTest.java** (325 lines)
+- Comprehensive unit tests for Account domain entity
+- Nested test classes for debit/credit operations
+- Tests validation, balance updates, and exception scenarios
+
+**TransferRequestValidationTest.java** (289 lines)
+- Jakarta Bean Validation tests for TransferRequest DTO
+- Tests constraint violations for null fields, invalid amounts, self-transfers
+
+---
+
+## Key Architecture Patterns
+
+1. **Layered Architecture**: Controllers → Services → Repositories → Database
+2. **DTO Pattern**: Separates API contracts from domain models
+3. **Exception-Driven Flow**: Business logic throws domain exceptions for validation
+4. **Optimistic Locking**: Account version field prevents lost updates
+5. **Idempotency**: Unique idempotency key prevents duplicate transfers
+6. **AOP/Aspects**: Cross-cutting concerns handled separately
+7. **Transaction Management**: Service methods marked with `@Transactional` for ACID compliance

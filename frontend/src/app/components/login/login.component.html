@@ -1,0 +1,39 @@
+<div class="auth-page">
+  <div class="auth-right">
+    <div class="auth-form-header">
+      <h2>STA$H</h2>
+      <p class="text-muted">Sign in to your secure digital ledger</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+      @if (errorMessage) {
+        <div class="badge badge-danger" style="margin-bottom: 1rem; width: 100%; justify-content: center;">
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input type="text" id="username" formControlName="username" placeholder="Enter your username" class="form-input" [class.error]="usernameInvalid" autocomplete="username" />
+        @if (usernameInvalid) { <div style="color: var(--color-danger); font-size: 12px; margin-top: 4px; font-weight: bold;">Username is required</div> }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input [type]="showPassword ? 'text' : 'password'" id="password" formControlName="password" placeholder="Enter your password" class="form-input" [class.error]="passwordInvalid" autocomplete="current-password" />
+        <button type="button" class="btn btn-secondary" style="margin-top: 8px; font-size: 12px; padding: 4px 8px;" (click)="togglePassword()">
+          {{ showPassword ? 'HIDE' : 'SHOW' }}
+        </button>
+        @if (passwordInvalid) { <div style="color: var(--color-danger); font-size: 12px; margin-top: 4px; font-weight: bold;">Password is required</div> }
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" [disabled]="isLoading">
+        {{ isLoading ? 'SIGNING IN...' : 'SIGN IN' }}
+      </button>
+    </form>
+
+    <div style="margin-top: 24px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 700;">
+      <a routerLink="/register" style="color: var(--color-secondary); text-decoration: none;">> CREATE ACCOUNT</a>
+    </div>
+  </div>
+</div>

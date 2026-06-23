@@ -1,0 +1,102 @@
+<div class="bento-grid">
+
+  <!-- HEADER -->
+  <div class="bento-header" style="margin-bottom: 0;">
+    <h1>Transaction History</h1>
+    <p class="text-muted">Review, filter, and track all your financial payments.</p>
+  </div>
+
+  <!-- LEFT: Filter Bar -->
+  <div class="bento-filters card" style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 0; background: var(--bg-app); border-style: dashed;">
+    <h3 style="font-size: 14px; margin-bottom: 8px;">Filters</h3>
+
+    <div style="position: relative;">
+      <svg lucideSearch [size]="18" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%);"></svg>
+      <input type="text" [ngModel]="searchText()" (ngModelChange)="onSearchChange($event)" placeholder="Search Name..." class="form-input" style="padding-left: 48px; width: 100%;" />
+    </div>
+
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" style="font-size: 10px;">Status</label>
+      <select [ngModel]="statusFilter()" (ngModelChange)="onStatusChange($event)" class="form-input" style="width: 100%; padding: 12px 16px;" aria-label="Filter by transaction status">
+        <option value="all">ALL STATUS</option>
+        <option value="SUCCESS">SUCCESS</option>
+        <option value="FAILED">FAILED</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 0;">
+      <label class="form-label" style="font-size: 10px;">Direction</label>
+      <select [ngModel]="directionFilter()" (ngModelChange)="onDirectionChange($event)" class="form-input" style="width: 100%; padding: 12px 16px;" aria-label="Filter by transaction direction">
+        <option value="all">ALL TRANSACTIONS</option>
+        <option value="sent">SENT</option>
+        <option value="received">RECEIVED</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- CENTER: Table Card -->
+  <div class="bento-center card" style="padding: 0; overflow: hidden; margin-bottom: 0;">
+    @if (isLoading()) {
+      <div style="padding: 48px; text-align: center; font-family: 'JetBrains Mono', monospace; font-weight: 800;">LOADING...</div>
+    } @else {
+      @if (filteredTransactions().length === 0) {
+        <div style="padding: 64px 24px; text-align: center;">
+          <svg lucideHistory [size]="48" style="margin: 0 auto 16px; opacity: 0.2;"></svg>
+          <h3>No transactions found</h3>
+          <p class="text-muted" style="margin-bottom: 24px;">No payments match your filters. Try adjusting the search criteria or make a new payment.</p>
+          <a routerLink="/transfer" class="btn btn-primary">
+            <svg lucideSend [size]="15"></svg> SEND MONEY NOW
+          </a>
+        </div>
+      } @else {
+        <table class="data-table">
+          <thead style="background: var(--bg-app);">
+            <tr>
+              <th style="border-bottom: 4px solid var(--color-black);">Transaction</th>
+              <th style="border-bottom: 4px solid var(--color-black);">Amount</th>
+              <th style="border-bottom: 4px solid var(--color-black);">Status</th>
+              <th style="border-bottom: 4px solid var(--color-black);">Date & Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let tx of filteredTransactions()">
+              <td>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div [style.background]="tx.direction === 'sent' ? 'var(--color-danger)' : 'var(--color-primary)'" 
+                       [style.color]="tx.direction === 'sent' ? 'white' : 'black'"
+                       style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 2px solid black;">
+                    @if (tx.direction === 'sent') {
+                      <svg lucideArrowUpRight [size]="16"></svg>
+                    } @else {
+                      <svg lucideArrowDownLeft [size]="16"></svg>
+                    }
+                  </div>
+                  <div>
+                    <div style="font-weight: 800; text-transform: uppercase;">{{ tx.otherPartyName || 'Unknown User' }}</div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #666;">ID: {{ tx.otherPartyId }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="mono-data">
+                  {{ tx.direction === 'sent' ? '-' : '+' }}{{ tx.amount | currency:'USD' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge" [class.badge-success]="tx.status === 'SUCCESS'" [class.badge-danger]="tx.status !== 'SUCCESS'">
+                  {{ tx.status === 'SUCCESS' ? '[*] SUCCESS' : '[!] FAILED' }}
+                </span>
+              </td>
+              <td>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500;">
+                  {{ tx.createdOn | date:'dd MMM yyyy, hh:mm a' }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      }
+    }
+  </div>
+
+</div>
